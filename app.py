@@ -21,8 +21,8 @@ h1, h2, h3, p, label, .stMarkdown { color: #ffffff !important; }
 </style>
 """, unsafe_allow_html=True)
 
-model = joblib.load("EV_Model.pkl")
-cols = list(model.feature_names_in_)
+# The file holds both the model and the column names it was trained on
+model, cols = joblib.load("EV_Model.pkl")
 makes = [c.replace("Make_", "") for c in cols if c.startswith("Make_")]
 classes = [c.replace("Vehicle class_", "") for c in cols if c.startswith("Vehicle class_")]
 
@@ -32,15 +32,13 @@ st.title("⚡ EV Efficiency Predictor")
 # ---- Sidebar inputs ----
 with st.sidebar:
     st.header("🚗 Vehicle details")
-    make = st.selectbox("Model Name", makes)
+    make = st.selectbox("Make", makes)
     vclass = st.selectbox("Vehicle class", classes)
-    year = st.slider("Model year", 2012, 2030, 2023)
+    year = st.slider("Model year", 2012, 2026, 2024)
     motor = st.slider(
-    "Motor Power (kW)", 20, 700, 150,
-    help="Power of the electric motor. Higher = faster acceleration. "
-         "Small city EV: 50-100, family EV: 100-200, performance EV/SUV: 300+"
-)
-    rng = st.slider("Range (km)", 50, 1000, 400)
+        "Motor power (kW)", 35, 930, 150,
+        help="Power of the electric motor. Higher means faster acceleration.",
+    )
     recharge = st.slider("Recharge time (h)", 0.5, 30.0, 8.0, step=0.5)
     go = st.button("Predict", type="primary", use_container_width=True)
 
@@ -49,7 +47,7 @@ if go:
     row = dict.fromkeys(cols, 0)
     row.update({
         "Model year": year, "Motor (kW)": motor,
-        "Range (km)": rng, "Recharge time (h)": recharge,
+        "Recharge time (h)": recharge,
         f"Make_{make}": 1, f"Vehicle class_{vclass}": 1,
     })
     UNIT = "km/kWh"
@@ -63,7 +61,7 @@ if go:
     )
     
     c1, c2, c3 = st.columns(3)
-    c1.metric("Range", f"{rng} km")
+    c1.metric("Model year", year)
     c2.metric("Motor", f"{motor} kW")
     c3.metric("Charge time", f"{recharge} h")
 else:
