@@ -52,10 +52,15 @@ if go:
     })
     UNIT = "km/kWh"
     pred = float(model.predict(pd.DataFrame([row], columns=cols))[0])
+    cars = pd.read_csv("EV_data.csv")
+    all_eff = 100 / cars["Combined (kWh/100 km)"]
+    score = (all_eff < pred).mean() * 100
+    units = 100 / pred
 
     st.markdown(
-        f'<div class="result"><p>Predicted efficiency</p>'
-        f'<h1>{pred:.2f} <span style="font-size:24px">{UNIT}</span></h1>'
+        f'<div class="result"><p>PREDICTED EFFICIENCY PERCENTAGE</p>'
+        f'<h1>{score:.0f}%</h1>'
+        f'<p>100 km uses about {units:.0f} units ({pred:.2f} km/kWh)</p>'
         f'<p>{make} · {vclass}</p></div>',
         unsafe_allow_html=True,
     )
